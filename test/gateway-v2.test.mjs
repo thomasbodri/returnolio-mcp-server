@@ -112,3 +112,11 @@ test("safeErrorBody passes a typed gateway answer and hides everything else", ()
   assert.equal(JSON.parse(safeErrorBody(401, "x")).error_code, "unauthenticated");
   assert.equal(JSON.parse(safeErrorBody(429, "x")).error_code, "rate_limited");
 });
+
+test("the allowance message reaches the client with its reset time; a port or a host next to a time does not", () => {
+  const error = "You have used this week's free MCP allowance. Any paid tier raises it and unlocks the current Top 10. Your next call becomes available at 2026-09-25T20:40:26.388Z (rolling 7-day window).";
+  assert.deepEqual(JSON.parse(safeErrorBody(429, JSON.stringify({ error, error_code: "allowance_exceeded" }))), { error, error_code: "allowance_exceeded" });
+  for (const t of ["refused at 2026-09-25T20:40:26.388Z by db:5432", "2026-09-25T20:40:26Z:5432", "at 20:40:26 on host", "10.0.0.9 at 2026-09-25T20:40:26Z"]) {
+    assert.equal(JSON.parse(safeErrorBody(500, JSON.stringify({ error: t, error_code: "service_unavailable" }))).error, "service_unavailable", t);
+  }
+});

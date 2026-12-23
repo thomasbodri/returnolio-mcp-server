@@ -4,7 +4,7 @@ import { isGatewayError, type Caller, type GatewayCall, type GatewayWrite } from
 import { randomUUID } from "node:crypto";
 import { appLinkMessage } from "./links.js";
 
-export const SERVER_VERSION = "1.6.1";
+export const SERVER_VERSION = "1.6.2";
 
 /**
  * get_methodology: an index of the PUBLISHED methodology pages, nothing else.

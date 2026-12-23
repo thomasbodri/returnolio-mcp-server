@@ -3,7 +3,7 @@
   "name": "com.returnolio/returnolio",
   "title": "Returnolio",
   "description": "Company scores, the monthly Top 10, the screener, and your own watchlist and portfolio records.",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "websiteUrl": "https://returnolio.com/docs/features/mcp",
   "remotes": [
     {
