@@ -44,8 +44,8 @@ export function createAuth(
 
   /**
    * Verify alg, iss, aud and expiry. EdDSA against the web app's public key:
-   * this server can check a token but cannot make one (OWASP audit
-   * 2026-09-28, M27). HS256 against the old shared secret only inside the
+   * this server can check a token but cannot make one.
+   * HS256 against the old shared secret only inside the
    * transition window, for the one-hour tokens the web app issued before it
    * switched. Every other alg, "none" included, is refused.
    */
@@ -65,12 +65,16 @@ export function createAuth(
   }
 
   const authRouter = Router();
-  const wwwAuth = `Bearer resource_metadata="${config.serverUrl}/.well-known/oauth-protected-resource"`;
+  const wwwAuth = `Bearer resource_metadata="${config.serverUrl}/.well-known/oauth-protected-resource/mcp"`;
 
   // RFC 9728 Protected Resource Metadata: points clients at the frontend AS.
-  authRouter.get("/.well-known/oauth-protected-resource", (_req: Request, res: Response) => {
+  // `resource` is the address a client connects to, so it ends in /mcp and the
+  // document lives under the matching path; the path without /mcp stays for
+  // clients that ask there. This is not the token audience: `config.audience`
+  // is what the web app signs into every token, and it is unchanged.
+  authRouter.get(["/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-protected-resource"], (_req: Request, res: Response) => {
     res.json({
-      resource: config.serverUrl,
+      resource: `${config.serverUrl}/mcp`,
       authorization_servers: [config.issuer],
       bearer_methods_supported: ["header"],
     });

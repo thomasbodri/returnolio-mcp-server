@@ -1,5 +1,5 @@
 // Service signature v2: the query string and the token are signed too
-// (OWASP audit 2026-09-28, M27). The web app verifies it in
+// (2026-09-28). The web app verifies it in
 // src/lib/mcp/service-hmac.ts; the vector below is in that repo's
 // service-hmac.test.ts as well, so the two implementations cannot drift.
 import { test } from "node:test";
@@ -18,6 +18,23 @@ test("the shared vector", () => {
   assert.equal(
     signServiceHeaderV2(SECRET, "/api/mcp/data/screen", params, TOKEN, "1759000000000"),
     "1759000000000.6499e447a6bcf8b2a5210794831096c93afd0f86c13673e17a6b328eb3b122d5",
+  );
+});
+
+test("the shared POST vector (the body's sha256 is the sixth line); the webapp's service-hmac.test.ts carries the same one", () => {
+  const body = '{"kind":"add_to_watchlist","ticker":"MSFT","idempotency_key":"retry-safe-id-one"}';
+  assert.equal(
+    signServiceHeaderV2(SECRET, "/api/mcp/data/changes", new URLSearchParams(), TOKEN, "1759000000000", body),
+    "1759000000000.e99387f5d73c522fe253a147cb31c0ae4a3cad28c21d6cc0a6a37602375746fe",
+  );
+  // the body line is what changes it: the same call signed as a read is another value
+  assert.notEqual(
+    signServiceHeaderV2(SECRET, "/api/mcp/data/changes", new URLSearchParams(), TOKEN, "1759000000000"),
+    signServiceHeaderV2(SECRET, "/api/mcp/data/changes", new URLSearchParams(), TOKEN, "1759000000000", body),
+  );
+  assert.notEqual(
+    signServiceHeaderV2(SECRET, "/api/mcp/data/changes", new URLSearchParams(), TOKEN, "1759000000000", ""),
+    signServiceHeaderV2(SECRET, "/api/mcp/data/changes", new URLSearchParams(), TOKEN, "1759000000000"),
   );
 });
 
@@ -62,4 +79,36 @@ test("the v2 signature does not survive a tampered query, another token or anoth
   // A plain HMAC of the v1 string is not a v2 signature.
   const v1 = crypto.createHmac("sha256", SECRET).update(`${ts}:/api/mcp/data/score`).digest("hex");
   assert.notEqual(v2, `${ts}.${v1}`);
+});
+
+// Error texts never leak internals: only the gateway's own typed answer passes.
+import { safeErrorBody } from "../dist/gateway.js";
+
+test("safeErrorBody passes a typed gateway answer and hides everything else", () => {
+  const typed = '{"error":"paid_plan_required","error_code":"entitlement_required"}';
+  assert.deepEqual(JSON.parse(safeErrorBody(403, typed)), JSON.parse(typed));
+  // write-path sentence stays a typed invalid_input with its message
+  const sentence = '{"error":"ticker is required (1 to 20 characters)","error_code":"invalid_input"}';
+  assert.deepEqual(JSON.parse(safeErrorBody(400, sentence)), JSON.parse(sentence));
+  const withExtras = JSON.parse(safeErrorBody(400, '{"error":"too_many_tickers","error_code":"invalid_input","max_tickers":5,"received":7,"next_step":"Send at most 5 tickers."}'));
+  assert.equal(withExtras.max_tickers, 5);
+  assert.equal(withExtras.next_step, "Send at most 5 tickers.");
+  // extra keys are dropped
+  const extra = JSON.parse(safeErrorBody(500, '{"error":"internal","error_code":"service_unavailable","stack":"Error at /app/src/db.ts:41","host":"pg.internal"}'));
+  assert.deepEqual(Object.keys(extra).sort(), ["error", "error_code"]);
+  // text with internals falls back to the fixed word
+  const leak = safeErrorBody(500, '{"error":"db_error: connect ECONNREFUSED 10.0.0.5:5432 at /app/lib/db.js:41","error_code":"service_unavailable","next_step":"see /app/lib/db.js"}');
+  assert.deepEqual(JSON.parse(leak), { error: "service_unavailable", error_code: "service_unavailable" });
+  assert.doesNotMatch(leak, /ECONNREFUSED|10\.0\.0\.5|\/app\//);
+  for (const t of ["getaddrinfo EAI_AGAIN pg.internal", 'relation "users" does not exist', 'duplicate key value violates unique constraint "x_pkey"', "UPDATE users SET x = 1", "token eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.abc", "db.local refused"]) {
+    const out = JSON.parse(safeErrorBody(500, JSON.stringify({ error: t, error_code: "service_unavailable" })));
+    assert.equal(out.error, "service_unavailable", t);
+  }
+  // no typed code at all
+  for (const body of ["<html><body>Error: connect ECONNREFUSED 10.0.0.5:5432 at Object.query (/app/db.js:41)</body></html>", "", "upstream timed out", '{"stack":"at /app/x.js"}', '{"error":"ECONNREFUSED 10.0.0.5:5432"}', '{"error":"x","error_code":"made_up"}', "[1,2]"]) {
+    const out = safeErrorBody(500, body);
+    assert.deepEqual(JSON.parse(out), { error: "service_unavailable", error_code: "service_unavailable" });
+  }
+  assert.equal(JSON.parse(safeErrorBody(401, "x")).error_code, "unauthenticated");
+  assert.equal(JSON.parse(safeErrorBody(429, "x")).error_code, "rate_limited");
 });
