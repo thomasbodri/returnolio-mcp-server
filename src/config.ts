@@ -159,7 +159,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     else jwtPublicKey = parsed;
   }
 
-  // The HS256 transition window (2026-09-28, OWASP audit M27). Set
+  // The HS256 transition window (2026-09-28). Set
   // MCP_LEGACY_AUTH_UNTIL, an ISO time, only while the web app may still hold
   // HS256 tokens it issued before it switched to EdDSA; MCP_JWT_SECRET is then
   // required. Unset: HS256 is refused and MCP_JWT_SECRET is ignored.

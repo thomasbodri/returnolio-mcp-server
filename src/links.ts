@@ -1,6 +1,6 @@
-// Static deep-link fallback for the read-only connector.
+// Static deep-link fallback for the connector.
 //
-// The MCP cannot place trades, change a user's holdings or watchlist, manage
+// The MCP cannot place trades, change the account or plan, manage
 // alert subscriptions, or give personalized advice. When the user asks for any
 // of those, the model is told (via the server instructions) NOT to improvise,
 // but to call get_app_link and hand back the exact in-app page. This module is
@@ -60,9 +60,9 @@ const RULES: LinkRule[] = [
   {
     keywords: ["top 10", "top10", "top ten"],
     path: "/top10",
-    label: "See the current Top 10",
+    label: "See the Top 10",
   },
-  { keywords: ["moonshot"], path: "/top10", label: "See the Moonshot candidates, alongside the Top 10" },
+  { keywords: ["moonshot"], path: "/top10", label: "See the Moonshot Detected companies, inside the Top 10" },
   {
     keywords: ["screen", "universe", "filter", "scan"],
     path: "/universe",
@@ -112,7 +112,7 @@ export function resolveAppLink(action: string): AppLink {
 export function appLinkMessage(action: string): string {
   const { url, label } = resolveAppLink(action);
   return [
-    `This connector is read-only and cannot do that here, for regulatory reasons (Returnolio is a financial publisher, not an investment adviser).`,
+    `This connector cannot do that here. Returnolio does not give personalised recommendations anywhere; for account actions, use the app.`,
     ``,
     `${label}:`,
     url,

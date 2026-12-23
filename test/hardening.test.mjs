@@ -161,11 +161,11 @@ test("every gateway call is signed", async () => {
 });
 
 test("an unreachable gateway gives the caller no internal address", async () => {
-  const call = createGateway({ frontendUrl: "http://172.18.0.1:3000", serviceSecret: SERVICE_SECRET }, async () => {
-    throw new TypeError("fetch failed", { cause: new Error("connect ECONNREFUSED 172.18.0.1:3000") });
+  const call = createGateway({ frontendUrl: "http://10.0.0.9:3000", serviceSecret: SERVICE_SECRET }, async () => {
+    throw new TypeError("fetch failed", { cause: new Error("connect ECONNREFUSED 10.0.0.9:3000") });
   });
   const out = await call("top10", { current: "tok" }, {}, "get_top10");
-  assert.doesNotMatch(out, /172\.18|ECONNREFUSED|fetch failed/);
+  assert.doesNotMatch(out, /10\.0\.0\.9|ECONNREFUSED|fetch failed/);
 });
 
 // ---------------------------------------------------------------- units

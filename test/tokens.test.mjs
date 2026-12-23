@@ -1,7 +1,7 @@
 // The switch from HS256 (a secret shared with the web app, so whoever read
 // this container's env could mint a token for any user) to EdDSA (the web app
-// signs with a private key; this server holds only the public key). OWASP
-// audit 2026-09-28, M27. Runs against the build on a loopback port with a stub
+// signs with a private key; this server holds only the public key).
+// Runs against the build on a loopback port with a stub
 // gateway; keys are generated per run.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -187,4 +187,34 @@ test("the HS256 window needs a parseable end time and the old secret; unset, the
   assert.deepEqual(problems({ ...base, MCP_JWT_SECRET: LEGACY_SECRET, MCP_LEGACY_AUTH_UNTIL: "friday" }), [
     "MCP_LEGACY_AUTH_UNTIL is not an ISO time",
   ]);
+});
+
+// ---------------------------------------------------------------- resource metadata
+
+test("the resource metadata names the /mcp address, and the audience does not change", async () => {
+  const s = await start();
+  try {
+    const paths = ["/.well-known/oauth-protected-resource/mcp", "/.well-known/oauth-protected-resource"];
+    for (const path of paths) {
+      const res = await fetch(`${s.base}${path}`);
+      assert.equal(res.status, 200, path);
+      const doc = await res.json();
+      assert.equal(doc.resource, `${AUDIENCE}/mcp`, path);
+      assert.deepEqual(doc.authorization_servers, [ISSUER], path);
+    }
+
+    const refused = await fetch(`${s.base}/mcp`, { method: "POST" });
+    await refused.text();
+    assert.equal(refused.status, 401);
+    assert.equal(
+      refused.headers.get("www-authenticate"),
+      `Bearer resource_metadata="${AUDIENCE}/.well-known/oauth-protected-resource/mcp"`,
+    );
+
+    // Tokens keep the audience the web app signs today; the new address is not one.
+    assert.equal(await status(s.base, signEdDSA(claims(1))), 200);
+    assert.equal(await status(s.base, signEdDSA({ ...claims(1), aud: `${AUDIENCE}/mcp` })), 401);
+  } finally {
+    await s.stop();
+  }
 });
