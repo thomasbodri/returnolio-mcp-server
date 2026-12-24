@@ -133,8 +133,12 @@ const FIXED_WORD: Record<ErrorCode, string> = {
 // Text that looks like an internal: a path, a stack frame, a host:port or IP, a socket/db error name, a newline.
 const INTERNAL = /(^|[\s(])\/[\w.-]+\/|\bat\s+\S+\s*\(|\bat\s+\/|\bnode_modules\b|\bECONN\w*|\bETIMEDOUT\b|\bENOTFOUND\b|\b\d{1,3}(\.\d{1,3}){3}\b|:\d{2,5}\b|\bpg_|\bpostgres|\b(SELECT|INSERT|UPDATE|DELETE|DROP|ALTER)\s|\brelation\b|\bconstraint\b|\bgetaddrinfo\b|\bEAI_\w+|\beyJ[\w-]{10,}|\b[\w-]+\.(internal|local|lan|svc)\b|[\r\n]|\.(js|ts|mjs):\d+/i;
 
+// A UTC timestamp is not an internal: without this the port rule drops the ":40" of the reset time,
+// and with it the whole allowance message. Only a complete ISO timestamp is set aside, nothing looser.
+const UTC_TIME = /\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z(?![\w:.\/])/g;
+
 function cleanText(v: unknown): string | null {
-  return typeof v === "string" && v.length > 0 && v.length <= 600 && !INTERNAL.test(v) ? v : null;
+  return typeof v === "string" && v.length > 0 && v.length <= 600 && !INTERNAL.test(v.replace(UTC_TIME, "")) ? v : null;
 }
 
 /**
