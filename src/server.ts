@@ -4,7 +4,7 @@ import { isGatewayError, type Caller, type GatewayCall, type GatewayWrite } from
 import { randomUUID } from "node:crypto";
 import { appLinkMessage } from "./links.js";
 
-export const SERVER_VERSION = "1.6.1";
+export const SERVER_VERSION = "1.6.3";
 
 /**
  * get_methodology: an index of the PUBLISHED methodology pages, nothing else.
@@ -128,8 +128,11 @@ function textResult(text: string) {
 // tool on/off), while the machine `name` stays a stable snake_case identifier.
 // `readOnlyHint` lets the client render a "read only" badge. We set the title in
 // both places (top-level + annotations) for the widest client compatibility.
+// `destructiveHint` and `openWorldHint` are spelled out although `readOnlyHint` implies the first:
+// the ChatGPT directory wants all three as explicit true/false on every tool. Open world is false
+// because every tool reads only Returnolio's own catalogue or the signed-in user's own records.
 function readOnly(title: string, description: string) {
-  return { title, description, annotations: { title, readOnlyHint: true } };
+  return { title, description, annotations: { title, readOnlyHint: true, destructiveHint: false, openWorldHint: false } };
 }
 
 // Sent to the client in the initialize result. Claude reads this as standing

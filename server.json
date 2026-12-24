@@ -3,17 +3,12 @@
   "name": "com.returnolio/returnolio",
   "title": "Returnolio",
   "description": "Company scores, the monthly Top 10, the screener, and your own watchlist and portfolio records.",
-  "version": "1.6.1",
+  "version": "1.6.3",
   "websiteUrl": "https://returnolio.com/docs/features/mcp",
   "remotes": [
     {
       "type": "streamable-http",
       "url": "https://mcp.returnolio.com/mcp"
     }
-  ],
-  "repository": {
-    "url": "https://github.com/thomasbodri/returnolio-mcp-server",
-    "source": "github",
-    "id": "1410903307"
-  }
+  ]
 }

@@ -381,12 +381,14 @@ test("every tool carries a title and the hints a directory asks for; update_hold
   for (const t of tools) {
     assert.ok(t.annotations?.title, `${t.name} title`);
     assert.equal(typeof t.annotations.readOnlyHint, "boolean", `${t.name} readOnlyHint`);
+    assert.equal(typeof t.annotations.destructiveHint, "boolean", `${t.name} destructiveHint`);
+    assert.equal(t.annotations.openWorldHint, false, `${t.name} openWorldHint`);
     if (WRITE_TOOLS.includes(t.name)) {
       assert.equal(t.annotations.readOnlyHint, false, t.name);
-      assert.equal(typeof t.annotations.destructiveHint, "boolean", `${t.name} destructiveHint`);
       assert.equal(typeof t.annotations.idempotentHint, "boolean", `${t.name} idempotentHint`);
     } else {
       assert.equal(t.annotations.readOnlyHint, true, t.name);
+      assert.equal(t.annotations.destructiveHint, false, t.name);
     }
   }
   const hint = (n) => tools.find((t) => t.name === n).annotations.destructiveHint;
