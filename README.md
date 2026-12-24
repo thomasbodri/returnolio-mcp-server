@@ -10,7 +10,7 @@ It is listed in the official MCP Registry as `com.returnolio/returnolio`.
 
 ## Connect
 
-In Claude: Settings › Connectors › Add custom connector, then paste
+In Claude: Customize › Connectors › Add custom connector, then paste
 `https://mcp.returnolio.com/mcp`. You sign in with your Returnolio account. A Returnolio plan
 decides which tools answer. Setup for other clients is at
 https://returnolio.com/docs/features/mcp
