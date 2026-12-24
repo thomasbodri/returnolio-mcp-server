@@ -10,10 +10,5 @@
       "type": "streamable-http",
       "url": "https://mcp.returnolio.com/mcp"
     }
-  ],
-  "repository": {
-    "url": "https://github.com/thomasbodri/returnolio-mcp-server",
-    "source": "github",
-    "id": "1410903307"
-  }
+  ]
 }
