@@ -46,7 +46,8 @@ connection. No tool can place a trade or move money.
 | `get_app_link` | A link to the matching page in the app |
 | `get_capabilities` | What this connector can do |
 
-Eight older names still work, so the server lists 32 tools in all: `get_stock_score`,
+The live server lists these 24 tools since version 1.6.4, 29 December 2026. Eight older names
+are no longer listed but still work, so an existing connection keeps going: `get_stock_score`,
 `search_tickers`, `compare_stocks`, `screen_stocks`, `get_top10`, `get_top10_track_record`,
 `my_watchlist` and `my_portfolio`.
 
